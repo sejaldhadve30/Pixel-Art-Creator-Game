@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>TypeRush — Ultimate Typing Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0c29;
+  --bg2:#1a1535;
+  --glass:rgba(255,255,255,0.06);
+  --glass2:rgba(255,255,255,0.1);
+  --border:rgba(255,255,255,0.12);
+  --border2:rgba(255,255,255,0.2);
+  --p1:#ff6b6b;--p2:#feca57;--p3:#48dbfb;--p4:#ff9ff3;--p5:#54a0ff;--p6:#5f27cd;
+  --grad1:linear-gradient(135deg,#ff6b6b,#feca57);
+  --grad2:linear-gradient(135deg,#48dbfb,#5f27cd);
+  --grad3:linear-gradient(135deg,#ff9ff3,#54a0ff);
+  --grad4:linear-gradient(135deg,#00d2d3,#ff9ff3);
+  --text:#ffffff;--text2:rgba(255,255,255,0.7);--text3:rgba(255,255,255,0.35);
+  --correct:#00d2d3;--wrong:#ff6b6b;--r:16px;--r2:24px;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;overflow-x:hidden}
+
+/* ── ANIMATED MESH BG ── */
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 20% 20%,rgba(95,39,205,0.4),transparent),
+             radial-gradient(ellipse 60% 60% at 80% 80%,rgba(255,107,107,0.3),transparent),
+             radial-gradient(ellipse 50% 50% at 50% 50%,rgba(72,219,251,0.15),transparent);
+  pointer-events:none;z-index:0;animation:meshDrift 15s ease-in-out infinite alternate}
+@keyframes meshDrift{0%{transform:scale(1) rotate(0)}100%{transform:scale(1.05) rotate(2deg)}}
+
+body::after{content:'';position:fixed;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;z-index:0}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;position:relative;z-index:1;padding:20px}
+.page.active{display:flex;align-items:center;justify-content:center;flex-direction:column}
+
+/* ════════════════════════
+   GLASS CARD
+════════════════════════ */
+.glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--r2)}
+.glass2{background:var(--glass2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border2);border-radius:var(--r2)}
+
+/* ════════════════════════
+   LOGIN
+════════════════════════ */
+#loginPage{padding:20px}
+.login-card{width:100%;max-width:440px;padding:44px 36px;position:relative;overflow:hidden;animation:popIn .6s cubic-bezier(.16,1,.3,1)}
+@keyframes popIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.login-card::before{content:'';position:absolute;top:-80px;right:-80px;width:250px;height:250px;background:radial-gradient(circle,rgba(255,107,107,0.25),transparent 70%);pointer-events:none}
+.login-card::after{content:'';position:absolute;bottom:-60px;left:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(95,39,205,0.3),transparent 70%);pointer-events:none}
+
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo-icon{width:72px;height:72px;background:var(--grad1);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 14px;box-shadow:0 8px 32px rgba(255,107,107,0.4);animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.login-logo h1{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.login-logo p{color:var(--text3);font-size:13px;margin-top:4px}
+
+.field-wrap{margin-bottom:18px}
+.field-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:8px;display:block}
+.field-input{width:100%;background:rgba(255,255,255,0.07);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;font-size:15px;font-family:'Nunito',sans-serif;color:var(--text);outline:none;transition:all .25s;caret-color:var(--p3)}
+.field-input:focus{border-color:var(--p3);background:rgba(255,255,255,0.1);box-shadow:0 0 0 4px rgba(72,219,251,0.12)}
+.field-input::placeholder{color:var(--text3)}
+
+.signin-btn{width:100%;padding:16px;border:none;border-radius:14px;background:var(--grad2);color:#fff;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 8px 24px rgba(95,39,205,0.4);letter-spacing:.5px;margin-top:4px}
+.signin-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(95,39,205,0.5)}
+.signin-btn:active{transform:translateY(0)}
+
+.divider{display:flex;align-items:center;gap:12px;color:var(--text3);font-size:12px;margin:20px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-card{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;transition:all .2s}
+.quick-card:hover{background:rgba(255,255,255,0.1);border-color:var(--border2);transform:translateY(-2px)}
+.quick-card-name{font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px}
+.quick-card-tier{font-size:11px;color:var(--text3);margin-top:3px}
+
+.err-toast{background:rgba(255,107,107,0.15);border:1px solid rgba(255,107,107,0.4);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--p1);margin-top:14px;display:none;text-align:center}
+
+/* ════════════════════════
+   APP SHELL
+════════════════════════ */
+#appPage{display:none;flex-direction:column;align-items:stretch;padding:0;min-height:100vh}
+#appPage.active{display:flex}
+
+/* ── TOP NAV ── */
+.appnav{padding:14px 20px;display:flex;align-items:center;gap:6px;background:rgba(15,12,41,0.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;flex-wrap:wrap;gap:4px}
+.appnav-brand{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-right:8px;white-space:nowrap}
+.appnav-tabs{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.appnav-tab{padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--text3);transition:all .2s;border:none;background:none;font-family:'Nunito',sans-serif;white-space:nowrap}
+.appnav-tab:hover{color:var(--text2);background:var(--glass)}
+.appnav-tab.active{background:var(--glass2);color:var(--text);border:1px solid var(--border)}
+.appnav-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.appnav-user{font-size:12px;font-weight:700;color:var(--text2);white-space:nowrap}
+.music-btn{padding:6px 14px;border-radius:10px;background:var(--glass);border:1px solid var(--border);color:var(--text2);font-family:'Nunito',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;font-weight:700}
+.music-btn.on{background:rgba(72,219,251,0.15);border-color:var(--p3);color:var(--p3)}
+.logout-link{font-size:12px;color:var(--text3);cursor:pointer;font-weight:700;transition:color .2s;background:none;border:none;font-family:'Nunito',sans-serif;padding:4px 8px}
+.logout-link:hover{color:var(--p1)}
+
+/* ── MAIN ── */
+.app-body{flex:1;padding:24px 20px;max-width:1000px;width:100%;margin:0 auto}
+
+/* ── PANELS ── */
+.panel{display:none}
+.panel.active{display:block;animation:slideIn .3s cubic-bezier(.16,1,.3,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════════════════════════
+   STAT CARDS
+════════════════════════ */
+.cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{padding:20px 16px;position:relative;overflow:hidden;cursor:default;transition:transform .2s}
+.stat-card:hover{transform:translateY(-3px)}
+.stat-card-icon{font-size:22px;margin-bottom:8px}
+.stat-card-val{font-family:'Orbitron',monospace;font-size:30px;font-weight:900;line-height:1;margin-bottom:4px}
+.stat-card-lbl{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3)}
+.sc1 .stat-card-val{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sc2 .stat-card-val{background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sc3 .stat-card-val{background:var(--grad3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sc4 .stat-card-val{background:var(--grad4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sc5 .stat-card-val{background:linear-gradient(135deg,#feca57,#ff9ff3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ── CHART ── */
+.chart-card{padding:22px;margin-bottom:24px}
+.chart-title{font-size:14px;font-weight:800;color:var(--text2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:90px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar{width:100%;border-radius:6px 6px 0 0;background:var(--grad2);min-height:4px;transition:height .9s cubic-bezier(.16,1,.3,1);position:relative}
+.chart-bar::after{content:attr(data-v);position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text3);white-space:nowrap;font-weight:700}
+.chart-lbl{font-size:9px;color:var(--text3);font-weight:700}
+.chart-empty{color:var(--text3);font-size:13px;text-align:center;padding:30px 0}
+
+/* ── HISTORY TABLE ── */
+.tbl-card{padding:0;overflow:hidden;margin-bottom:24px}
+.tbl-card table{width:100%;border-collapse:collapse;font-size:13px}
+.tbl-card th{padding:14px 16px;text-align:left;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text3);background:rgba(255,255,255,0.04);border-bottom:1px solid var(--border)}
+.tbl-card td{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.05);color:var(--text2);font-weight:600}
+.tbl-card tr:last-child td{border-bottom:none}
+.tbl-card tr:hover td{background:rgba(255,255,255,0.03)}
+.wpm-v{font-family:'Fira Code',monospace;font-weight:700;font-size:14px;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.acc-v{font-family:'Fira Code',monospace;color:var(--correct);font-weight:700}
+.pill{display:inline-block;padding:3px 10px;border-radius:40px;font-size:10px;font-weight:800;letter-spacing:.5px}
+.pill-red{background:rgba(255,107,107,.15);color:var(--p1);border:1px solid rgba(255,107,107,.3)}
+.pill-blue{background:rgba(84,160,255,.15);color:var(--p5);border:1px solid rgba(84,160,255,.3)}
+.pill-grey{background:rgba(255,255,255,.07);color:var(--text3);border:1px solid var(--border)}
+.pill-gold{background:rgba(254,202,87,.15);color:var(--p2);border:1px solid rgba(254,202,87,.3)}
+
+/* ── SECTION HEADER ── */
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sh-title{font-size:17px;font-weight:900;letter-spacing:-.3px}
+.sh-line{flex:1;height:1px;background:var(--border)}
+
+/* ════════════════════════
+   TEST PANEL
+════════════════════════ */
+/* Config bar */
+.cfg-bar{padding:18px 20px;margin-bottom:16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.cfg-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cfg-lbl{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);white-space:nowrap}
+.chip{padding:7px 16px;border-radius:40px;background:rgba(255,255,255,0.07);border:1.5px solid transparent;color:var(--text2);font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--border2);color:var(--text)}
+.chip.on{background:rgba(72,219,251,.15);border-color:var(--p3);color:var(--p3)}
+.chip.on-red{background:rgba(255,107,107,.15);border-color:var(--p1);color:var(--p1)}
+.chip.on-gold{background:rgba(254,202,87,.15);border-color:var(--p2);color:var(--p2)}
+
+.challenge-btn{padding:8px 18px;border-radius:40px;background:var(--grad1);border:none;color:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(255,107,107,.35);letter-spacing:.5px;white-space:nowrap}
+.challenge-btn:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(255,107,107,.5)}
+
+/* Live stats */
+.live-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.live-cell{padding:14px 10px;text-align:center;position:relative;overflow:hidden}
+.live-cell-lbl{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.live-cell-val{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;line-height:1;transition:all .2s}
+.lv1 .live-cell-val{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lv2 .live-cell-val{color:var(--correct)}
+.lv3 .live-cell-val{color:var(--p1)}
+.lv4 .live-cell-val{color:var(--p2)}
+
+/* Streak + combo */
+.streak-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.streak-display{font-size:14px;font-weight:900;display:flex;align-items:center;gap:6px}
+.streak-flames{font-size:16px}
+.combo-display{font-family:'Orbitron',monospace;font-size:13px;font-weight:900;color:var(--p2);letter-spacing:1px;transition:all .2s}
+.combo-display.pop{animation:comboPop .3s cubic-bezier(.16,1,.3,1)}
+@keyframes comboPop{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+.feedback-line{font-size:13px;font-weight:700;color:var(--text2);font-style:italic}
+
+/* Progress */
+.prog-wrap{height:8px;background:rgba(255,255,255,0.08);border-radius:40px;margin-bottom:14px;overflow:hidden;position:relative}
+.prog-fill{height:100%;border-radius:40px;background:var(--grad2);transition:width .4s ease;box-shadow:0 0 12px rgba(72,219,251,.4)}
+
+/* Sentence box */
+.sent-box{padding:28px 24px;margin-bottom:12px;line-height:2.1;font-size:clamp(16px,2.3vw,20px);font-family:'Fira Code',monospace;letter-spacing:.03em;position:relative;min-height:90px}
+.word{display:inline;position:relative}
+.word.current-word{background:rgba(72,219,251,.1);border-radius:4px;padding:1px 0}
+.ch{transition:color .07s}
+.ch.ok{color:var(--correct)}
+.ch.er{color:var(--wrong);text-decoration:underline;text-decoration-color:var(--wrong)}
+.ch.nd{color:var(--text3)}
+.ch.cur::after{content:'';display:inline-block;width:2px;height:.9em;background:var(--p3);margin-left:1px;vertical-align:middle;border-radius:2px;animation:blink .7s step-end infinite;box-shadow:0 0 6px var(--p3)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Input */
+.type-inp{width:100%;background:rgba(255,255,255,0.07);border:2px solid var(--border);border-radius:16px;padding:16px 20px;font-size:16px;font-family:'Fira Code',monospace;color:var(--text);outline:none;transition:all .25s;caret-color:var(--p3);margin-bottom:14px;letter-spacing:.03em}
+.type-inp:focus{border-color:var(--p3);background:rgba(255,255,255,0.1);box-shadow:0 0 0 4px rgba(72,219,251,.1)}
+.type-inp::placeholder{color:var(--text3)}
+.type-inp:disabled{opacity:.3;cursor:not-allowed}
+.type-inp.hardcore{border-color:var(--p1);box-shadow:0 0 0 4px rgba(255,107,107,.1)}
+
+/* Buttons */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.tbtn{padding:11px 22px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;border:none;transition:all .2s;letter-spacing:.3px}
+.tbtn-main{background:var(--grad2);color:#fff;box-shadow:0 4px 16px rgba(95,39,205,.4)}
+.tbtn-main:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(95,39,205,.5)}
+.tbtn-ghost{background:var(--glass);border:1px solid var(--border);color:var(--text2)}
+.tbtn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.tbtn-danger{background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.35);color:var(--p1)}
+.tbtn-danger:hover{background:rgba(255,107,107,.25)}
+.tbtn:active{transform:scale(.97)!important}
+
+/* ── KEYBOARD HEATMAP ── */
+.kb-card{padding:22px;margin-top:18px}
+.kb-title{font-size:13px;font-weight:800;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.kb-row{display:flex;gap:4px;justify-content:center;margin-bottom:4px}
+.key{min-width:32px;height:32px;padding:0 4px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);font-weight:700;transition:all .3s;font-family:'Fira Code',monospace}
+.key.wide{min-width:48px}.key.xwide{min-width:64px}.key.space{min-width:170px}
+.key.h1{background:rgba(72,219,251,.15);border-color:rgba(72,219,251,.4);color:var(--p3)}
+.key.h2{background:rgba(72,219,251,.3);border-color:var(--p3);color:var(--p3);box-shadow:0 0 8px rgba(72,219,251,.2)}
+.key.h3{background:rgba(72,219,251,.6);border-color:var(--p3);color:#0f0c29;font-weight:900;box-shadow:0 0 12px rgba(72,219,251,.4)}
+
+/* ── FLOATING COMBO POPUP ── */
+.combo-pop{position:fixed;top:120px;right:24px;pointer-events:none;z-index:300;display:flex;flex-direction:column;gap:8px}
+.combo-toast{background:rgba(254,202,87,.15);border:1px solid rgba(254,202,87,.4);border-radius:14px;padding:10px 18px;font-size:15px;font-weight:900;color:var(--p2);backdrop-filter:blur(10px);animation:comboFloat .4s cubic-bezier(.16,1,.3,1) forwards;font-family:'Orbitron',monospace;letter-spacing:1px;white-space:nowrap}
+@keyframes comboFloat{from{opacity:0;transform:translateX(30px) scale(.8)}to{opacity:1;transform:translateX(0) scale(1)}}
+.combo-toast.exit{animation:comboExit .3s ease forwards}
+@keyframes comboExit{to{opacity:0;transform:translateX(30px)}}
+
+/* ── PENALTY FLASH ── */
+.penalty-flash{position:fixed;inset:0;background:rgba(255,107,107,.08);pointer-events:none;z-index:400;opacity:0;transition:opacity .1s}
+.penalty-flash.show{opacity:1}
+
+/* ── ACHIEVEMENT TOAST ── */
+.achieve-toast-wrap{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:500;pointer-events:none}
+.achieve-toast{background:rgba(254,202,87,.15);border:1px solid rgba(254,202,87,.5);border-radius:18px;padding:12px 24px;font-size:14px;font-weight:900;color:var(--p2);backdrop-filter:blur(20px);display:flex;align-items:center;gap:10px;white-space:nowrap;animation:achieveIn .5s cubic-bezier(.16,1,.3,1)}
+@keyframes achieveIn{from{opacity:0;transform:translateY(-20px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* ════════════════════════
+   PROFILE
+════════════════════════ */
+.prof-hero{padding:32px;margin-bottom:20px;display:flex;align-items:center;gap:24px;position:relative;overflow:hidden;flex-wrap:wrap}
+.prof-av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex-shrink:0;box-shadow:0 0 0 4px rgba(72,219,251,.2)}
+.prof-info h2{font-size:22px;font-weight:900}
+.prof-info p{color:var(--text3);font-size:13px;margin:4px 0 12px}
+.prof-tags{display:flex;gap:8px;flex-wrap:wrap}
+.ptag{padding:5px 14px;border-radius:40px;font-size:11px;font-weight:800}
+.ptag1{background:rgba(72,219,251,.15);color:var(--p3);border:1px solid rgba(72,219,251,.3)}
+.ptag2{background:rgba(255,159,243,.15);color:var(--p4);border:1px solid rgba(255,159,243,.3)}
+.ptag3{background:rgba(254,202,87,.15);color:var(--p2);border:1px solid rgba(254,202,87,.3)}
+
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:24px}
+.badge-card{padding:16px;display:flex;align-items:center;gap:14px;transition:all .2s;cursor:default}
+.badge-card:hover{transform:translateY(-2px)}
+.badge-card.locked{opacity:.35;filter:grayscale(1)}
+.badge-ico{font-size:26px;width:40px;text-align:center;flex-shrink:0}
+.badge-name{font-size:13px;font-weight:800}
+.badge-desc{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ════════════════════════
+   LEADERBOARD
+════════════════════════ */
+.lb-row{display:grid;grid-template-columns:50px 1fr 90px 90px 80px 70px;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.05);transition:background .2s}
+.lb-row:hover{background:rgba(255,255,255,.03)}
+.lb-row.you{background:rgba(72,219,251,.05);border-left:3px solid var(--p3)}
+.lb-row.header{padding:10px 16px;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);background:rgba(255,255,255,.03)}
+.lb-rank{font-family:'Orbitron',monospace;font-size:16px;font-weight:900}
+.lb-player{display:flex;align-items:center;gap:10px}
+.lb-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.lb-wpm{font-family:'Fira Code',monospace;font-weight:700;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lb-acc{font-family:'Fira Code',monospace;color:var(--correct);font-weight:700}
+
+/* ════════════════════════
+   RESULT MODAL
+════════════════════════ */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,12,41,.88);backdrop-filter:blur(20px);z-index:600;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.result-card{max-width:520px;width:100%;padding:44px 36px;text-align:center;position:relative;animation:resultPop .5s cubic-bezier(.16,1,.3,1)}
+@keyframes resultPop{from{opacity:0;transform:scale(.88) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.result-card::before{content:'';position:absolute;top:-1px;left:15%;right:15%;height:3px;background:var(--grad1);border-radius:0 0 6px 6px}
+
+.result-emoji-big{font-size:80px;margin-bottom:8px;display:block;animation:emojiBounce .6s cubic-bezier(.16,1,.3,1)}
+@keyframes emojiBounce{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.15) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+.result-grade{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--text3);margin-bottom:4px}
+.result-title{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;line-height:1.2}
+.result-feedback{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:28px;font-style:italic}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.rs{padding:16px 10px;border-radius:16px;background:rgba(255,255,255,.06)}
+.rs-lbl{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.rs-val{font-family:'Orbitron',monospace;font-size:26px;font-weight:900}
+.rs:nth-child(1) .rs-val{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rs:nth-child(2) .rs-val{color:var(--correct)}
+.rs:nth-child(3) .rs-val{color:var(--p2)}
+.result-extra{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;font-size:12px;color:var(--text3);font-weight:700}
+.result-extra span{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 6px;text-align:center}
+.result-extra b{display:block;font-size:15px;color:var(--text2);margin-top:2px}
+.result-record{background:rgba(254,202,87,.1);border:1px solid rgba(254,202,87,.4);border-radius:14px;padding:10px 20px;font-size:13px;font-weight:900;color:var(--p2);margin-bottom:20px;display:none;animation:pulse 1s ease infinite alternate}
+@keyframes pulse{from{opacity:.7}to{opacity:1}}
+.result-btns{display:flex;gap:10px}
+.result-btns .tbtn{flex:1;padding:14px;font-size:14px}
+
+/* ── AUDIO VISUALIZER (fake) ── */
+.audio-viz{display:flex;align-items:center;gap:3px;height:20px}
+.viz-bar{width:3px;border-radius:2px;background:var(--p3);animation:viz 0.5s ease-in-out infinite alternate}
+.viz-bar:nth-child(1){height:6px;animation-delay:0s}
+.viz-bar:nth-child(2){height:14px;animation-delay:.1s}
+.viz-bar:nth-child(3){height:10px;animation-delay:.2s}
+.viz-bar:nth-child(4){height:18px;animation-delay:.3s}
+.viz-bar:nth-child(5){height:8px;animation-delay:.4s}
+@keyframes viz{from{transform:scaleY(1)}to{transform:scaleY(0.3)}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  .live-grid{grid-template-columns:1fr 1fr}
+  .result-stats{grid-template-columns:1fr}
+  .result-stats .rs:first-child{order:-1}
+  .result-extra{grid-template-columns:1fr 1fr}
+  .kb-card{display:none}
+  .lb-row{grid-template-columns:40px 1fr 70px 60px;font-size:12px}
+  .lb-row>*:nth-child(5),.lb-row>*:nth-child(6){display:none}
+  .lb-row.header>*:nth-child(5),.lb-row.header>*:nth-child(6){display:none}
+  .prof-av{width:56px;height:56px;font-size:20px}
+  .appnav-tabs .appnav-tab{padding:6px 10px;font-size:11px}
+  .result-btns{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── FLOATING EFFECTS ─── -->
+<div class="combo-pop" id="comboPop"></div>
+<div class="penalty-flash" id="penaltyFlash"></div>
+<div class="achieve-toast-wrap" id="achieveToastWrap"></div>
+
+<!-- ════════ LOGIN PAGE ════════ -->
+<div class="page active" id="loginPage">
+  <div class="login-card glass">
+    <div class="login-logo">
+      <div class="login-logo-icon">⚡</div>
+      <h1>TypeRush</h1>
+      <p>Ultimate Typing Game — All Add-ons Included</p>
+    </div>
+    <div class="field-wrap">
+      <label class="field-label">Username</label>
+      <input class="field-input" id="loginUser" placeholder="Enter your username" autocomplete="off" spellcheck="false"/>
+    </div>
+    <div class="field-wrap">
+      <label class="field-label">Password</label>
+      <input class="field-input" type="password" id="loginPass" placeholder="Enter password"/>
+    </div>
+    <button class="signin-btn" onclick="doLogin()">Sign In →</button>
+    <div class="err-toast" id="loginErr">❌ Wrong credentials! Try a demo account below.</div>
+    <div class="divider">or demo accounts</div>
+    <div class="quick-grid">
+      <div class="quick-card" onclick="quickLogin('SpeedFreak','fast')">
+        <div class="quick-card-name">⚡ SpeedFreak</div>
+        <div class="quick-card-tier">Elite · pass: fast</div>
+      </div>
+      <div class="quick-card" onclick="quickLogin('NoviceNick','slow')">
+        <div class="quick-card-name">🐢 NoviceNick</div>
+        <div class="quick-card-tier">Beginner · pass: slow</div>
+      </div>
+      <div class="quick-card" onclick="quickLogin('CoffeeTyper','brew')">
+        <div class="quick-card-name">☕ CoffeeTyper</div>
+        <div class="quick-card-tier">Intermediate · pass: brew</div>
+      </div>
+      <div class="quick-card" onclick="quickLogin('GameMaster','game')">
+        <div class="quick-card-name">🎮 GameMaster</div>
+        <div class="quick-card-tier">Elite · pass: game</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ APP ════════ -->
+<div class="page" id="appPage">
+  <nav class="appnav">
+    <div class="appnav-brand">TypeRush</div>
+    <div class="appnav-tabs">
+      <button class="appnav-tab active" onclick="showPanel('dashboard',this)">📊 Dashboard</button>
+      <button class="appnav-tab" onclick="showPanel('test',this)">⌨️ Type Test</button>
+      <button class="appnav-tab" onclick="showPanel('history',this)">📜 History</button>
+      <button class="appnav-tab" onclick="showPanel('lb',this)">🏆 Leaderboard</button>
+      <button class="appnav-tab" onclick="showPanel('profile',this)">👤 Profile</button>
+    </div>
+    <div class="appnav-right">
+      <span class="appnav-user" id="navUser">—</span>
+      <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵 Music</button>
+      <button class="logout-link" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="p-dashboard">
+      <div class="sh"><div class="sh-title">📊 Your Stats</div><div class="sh-line"></div></div>
+      <div class="cards-row" id="dashCards"></div>
+      <div class="sh"><div class="sh-title">📈 WPM History</div><div class="sh-line"></div></div>
+      <div class="chart-card glass" id="chartCard"></div>
+      <div class="sh"><div class="sh-title">🕓 Recent Tests</div><div class="sh-line"></div></div>
+      <div class="tbl-card glass">
+        <table><thead><tr><th>#</th><th>WPM</th><th>Accuracy</th><th>Time</th><th>Errors</th><th>Mode</th><th>Grade</th><th>Date</th></tr></thead>
+        <tbody id="recentBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- TEST -->
+    <div class="panel" id="p-test">
+      <div class="cfg-bar glass">
+        <div class="cfg-group">
+          <span class="cfg-lbl">⏱</span>
+          <div id="timeChips"></div>
+        </div>
+        <div class="cfg-group">
+          <span class="cfg-lbl">🎮</span>
+          <div id="modeChips"></div>
+        </div>
+        <button class="challenge-btn" onclick="randomChallenge()">🎲 Random Challenge!</button>
+      </div>
+
+      <div class="live-grid">
+        <div class="live-cell glass lv1"><div class="live-cell-lbl">Live WPM</div><div class="live-cell-val" id="liveWpm">—</div></div>
+        <div class="live-cell glass lv2"><div class="live-cell-lbl">Accuracy</div><div class="live-cell-val" id="liveAcc">—</div></div>
+        <div class="live-cell glass lv3"><div class="live-cell-lbl">Time Left</div><div class="live-cell-val" id="liveTime">30</div></div>
+        <div class="live-cell glass lv4"><div class="live-cell-lbl">Errors</div><div class="live-cell-val" id="liveErr">0</div></div>
+      </div>
+
+      <div class="streak-bar">
+        <div class="streak-display">
+          <span class="streak-flames" id="streakFlames">❄️</span>
+          <span id="streakTxt">Start typing!</span>
+        </div>
+        <div class="combo-display" id="comboTxt"></div>
+        <div class="feedback-line" id="feedbackLine">🎯 Ready to type?</div>
+      </div>
+
+      <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+
+      <div class="sent-box glass" id="sentBox"></div>
+      <input class="type-inp" id="typeInp" placeholder="Click here and start typing to begin..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+
+      <div class="btn-row">
+        <button class="tbtn tbtn-main" onclick="resetTest()">↺ New Test</button>
+        <button class="tbtn tbtn-ghost" onclick="skipSent()">→ Skip</button>
+        <button class="tbtn tbtn-danger" onclick="endTest()">⏹ Finish</button>
+      </div>
+
+      <div class="kb-card glass">
+        <div class="kb-title">⌨️ Key Heatmap <span style="font-size:11px;color:var(--text3);font-weight:600">— lights up as you type</span></div>
+        <div id="kbLayout"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel" id="p-history">
+      <div class="sh"><div class="sh-title">📜 All Tests</div><div class="sh-line"></div></div>
+      <div class="tbl-card glass">
+        <table><thead><tr><th>#</th><th>WPM</th><th>Acc</th><th>Duration</th><th>Used</th><th>Errors</th><th>Mode</th><th>Streak</th><th>Grade</th><th>Date</th></tr></thead>
+        <tbody id="histBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="panel" id="p-lb">
+      <div class="sh"><div class="sh-title">🏆 Leaderboard</div><div class="sh-line"></div></div>
+      <div class="glass" style="border-radius:var(--r2);overflow:hidden">
+        <div class="lb-row header"><span>Rank</span><span>Player</span><span>Best WPM</span><span>Avg WPM</span><span>Accuracy</span><span>Tests</span></div>
+        <div id="lbRows"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="panel" id="p-profile">
+      <div class="sh"><div class="sh-title">👤 Profile</div><div class="sh-line"></div></div>
+      <div class="prof-hero glass">
+        <div class="prof-av" id="profAv"></div>
+        <div class="prof-info">
+          <h2 id="profName">—</h2>
+          <p id="profSub">—</p>
+          <div class="prof-tags" id="profTags"></div>
+        </div>
+      </div>
+      <div class="sh"><div class="sh-title">🏅 Achievements</div><div class="sh-line"></div></div>
+      <div class="badges-grid" id="badgeGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-bg" id="resultModal">
+  <div class="result-card glass2">
+    <span class="result-emoji-big" id="resEmoji">🎉</span>
+    <div class="result-grade" id="resGrade">GRADE S</div>
+    <div class="result-title" id="resTitle">Amazing!</div>
+    <div class="result-feedback" id="resFeedback">You typed really well!</div>
+    <div class="result-stats">
+      <div class="rs"><div class="rs-lbl">WPM</div><div class="rs-val" id="resWpm">0</div></div>
+      <div class="rs"><div class="rs-lbl">Accuracy</div><div class="rs-val" id="resAcc">0%</div></div>
+      <div class="rs"><div class="rs-lbl">Best Streak</div><div class="rs-val" id="resStreak">0</div></div>
+    </div>
+    <div class="result-extra">
+      <span>Errors<b id="resErr">0</b></span>
+      <span>Max Combo<b id="resCombo">0</b></span>
+      <span>Penalty<b id="resPenalty">0</b></span>
+    </div>
+    <div class="result-record" id="resRecord">🏆 NEW PERSONAL BEST!</div>
+    <div class="result-btns">
+      <button class="tbtn tbtn-main" onclick="closeModal();resetTest()">▶ Play Again</button>
+      <button class="tbtn tbtn-ghost" onclick="closeModal();showPanel('history',document.querySelector('[onclick*=history]'))">History</button>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN AUDIO ENGINE -->
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/01/27/audio_d0c6ff4697.mp3" type="audio/mpeg"/>
+</audio>
+
+<script>
+// ══════════════════════════════
+//   ACCOUNTS & LEADERBOARD
+// ══════════════════════════════
+const ACCS={
+  SpeedFreak:{pass:'fast',email:'speed@typerush.gg',tier:'Elite',color:'linear-gradient(135deg,#ff6b6b,#feca57)'},
+  NoviceNick:{pass:'slow',email:'nick@typerush.gg',tier:'Beginner',color:'linear-gradient(135deg,#48dbfb,#5f27cd)'},
+  CoffeeTyper:{pass:'brew',email:'coffee@typerush.gg',tier:'Intermediate',color:'linear-gradient(135deg,#ff9ff3,#54a0ff)'},
+  GameMaster:{pass:'game',email:'game@typerush.gg',tier:'Elite',color:'linear-gradient(135deg,#00d2d3,#ff9ff3)'},
+};
+const LB_DATA=[
+  {name:'NightRacer',best:155,avg:142,acc:98,tests:312,color:'#ff6b6b'},
+  {name:'SpeedFreak',best:144,avg:131,acc:97,tests:285,color:'#feca57'},
+  {name:'GameMaster',best:139,avg:125,acc:99,tests:401,color:'#ff9ff3'},
+  {name:'TypeDemon',best:132,avg:119,acc:96,tests:198,color:'#48dbfb'},
+  {name:'FlashKeys',best:126,avg:113,acc:95,tests:177,color:'#5f27cd'},
+  {name:'CoffeeTyper',best:95,avg:84,acc:93,tests:143,color:'#54a0ff'},
+  {name:'NoviceNick',best:48,avg:41,acc:87,tests:37,color:'#00d2d3'},
+];
+
+// ── SENTENCES ──
+const SENTS={
+  easy:[
+    "The cat sat on a mat near the barn.",
+    "I like to eat cake and drink warm tea.",
+    "She has a blue pen and a small red book.",
+    "The dog runs fast in the green park today.",
+    "My mom baked a big cake for my birthday.",
+  ],
+  medium:[
+    "The quick brown fox jumps over the lazy dog.",
+    "Coffee is just bean soup that became a personality trait.",
+    "Autocorrect has ruined more friendships than any argument ever.",
+    "I have thirty open tabs and zero idea what half are for.",
+    "Dark mode exists because some programmer loved the night sky.",
+    "Sending an email and spotting the typo is universal suffering.",
+    "The snooze button proves humanity values ten extra minutes above all.",
+  ],
+  hard:[
+    "Paradoxically, the proliferation of cryptographic algorithms democratized digital security while complicating regulatory frameworks simultaneously.",
+    "Neuroscientific research demonstrates that metacognitive awareness significantly influences long-term procedural memory formation during skill acquisition.",
+    "The quantitative easing mechanisms deployed by central banks in response to macroeconomic volatility generated considerable heterodox debate.",
+    "Recursive algorithms demonstrate elegant computational efficiency when traversing hierarchically structured data in balanced binary search trees.",
+    "Contemporary architectural discourse interrogates the sustainability implications of parametric design tools and their material consumption patterns.",
+  ],
+  hardcore:[
+    "Type this perfectly — no backspace allowed. Every single character counts. Focus.",
+    "The quick brown fox jumps over the lazy dog — no mistakes permitted here.",
+    "Precision over speed: each keystroke is final, irreversible, absolute. Type wisely.",
+    "This is hardcore mode. You made your choice. Now live with every keystroke.",
+  ]
+};
+
+// ── RESULTS ──
+const GRADES=[
+  {min:0,  max:20, emoji:'😴',grade:'F',  title:'Sleeping on Keys',    funny:"Are you typing or sleeping? 😴 The keyboard filed a missing person report."},
+  {min:20, max:40, emoji:'🐢',grade:'D',  title:'Buffering...',         funny:"Not bad, but still buffering 🐢 Loading... please wait... still loading..."},
+  {min:40, max:55, emoji:'🙂',grade:'C',  title:'Getting Warmed Up',   funny:"You got the basics down! Keep going 👍 Your coffee is starting to kick in."},
+  {min:55, max:70, emoji:'😎',grade:'B',  title:'Got Skills!',          funny:"You got skills 😎 The keyboard approves of your dedication."},
+  {min:70, max:90, emoji:'⚡',grade:'A',  title:'Speed Unlocked',       funny:"Typing god unlocked ⚡ Your fingers are legally a weapon now."},
+  {min:90, max:110,emoji:'🚀',grade:'A+', title:'Rocket Fingers',       funny:"TOP 5% WORLDWIDE 🚀 The keyboard wants your autograph."},
+  {min:110,max:999,emoji:'🤖',grade:'S',  title:'OVERFLOW DETECTED',    funny:"You broke physics ⚡🤖 Please step away from the keyboard. It needs therapy."},
+];
+
+const BADGES=[
+  {ico:'🎉',name:'First Blood',    desc:'Complete first test',       key:'first'},
+  {ico:'⚡',name:'Speed 50',       desc:'Hit 50 WPM',                key:'wpm50'},
+  {ico:'🚀',name:'Speed 80',       desc:'Hit 80 WPM',                key:'wpm80'},
+  {ico:'💎',name:'Speed 100',      desc:'Hit 100+ WPM',              key:'wpm100'},
+  {ico:'🎯',name:'Accuracy Master',desc:'100% accuracy',             key:'perfect'},
+  {ico:'🔥',name:'On Fire',        desc:'10x correct streak',        key:'streak10'},
+  {ico:'⚔️',name:'Combo 20',       desc:'Reach 20x combo',           key:'combo20'},
+  {ico:'😈',name:'Hardcore',       desc:'Complete hardcore mode',    key:'hc'},
+  {ico:'🌙',name:'Night Owl',      desc:'50 tests done',             key:'tests50'},
+  {ico:'👑',name:'Champion',       desc:'Reach rank #1',             key:'rank1'},
+  {ico:'🎲',name:'Daredevil',      desc:'Use random challenge',      key:'random'},
+  {ico:'📱',name:'Mobile Gamer',   desc:'Test on mobile',            key:'mobile'},
+];
+
+// ══════════════════════════════
+//   STATE
+// ══════════════════════════════
+let user=null,dur=30,testMode='medium',gameMode='time'; // time | sentence
+let hardcore=false;
+let started=false,finished=false,timerInt=null,timeLeft=30;
+let correct=0,wrong=0,total=0,sIdx=0,pool=[];
+let chars=[],keyHits={};
+let streak=0,maxStreak=0,combo=0,maxCombo=0,penalty=0;
+let musicOn=false;
+
+const getH=()=>JSON.parse(localStorage.getItem('tr_h_'+user)||'[]');
+const saveH=h=>localStorage.setItem('tr_h_'+user,JSON.stringify(h));
+const getBest=()=>parseFloat(localStorage.getItem('tr_best_'+user)||'0');
+const setBest=v=>localStorage.setItem('tr_best_'+user,v);
+const getUnlocks=()=>JSON.parse(localStorage.getItem('tr_unlocks_'+user)||'{}');
+const saveUnlocks=u=>localStorage.setItem('tr_unlocks_'+user,JSON.stringify(u));
+
+// ── Login ──
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(ACCS[u]&&ACCS[u].pass===p){enterApp(u);}
+  else{document.getElementById('loginErr').style.display='block';}
+}
+function quickLogin(u,p){
+  document.getElementById('loginUser').value=u;
+  document.getElementById('loginPass').value=p;
+  enterApp(u);
+}
+function enterApp(u){
+  user=u;
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('appPage').classList.add('active');
+  document.getElementById('navUser').textContent=u;
+  buildTimeChips();buildModeChips();buildKB();
+  checkBadge('first');
+  if(/Mobi|Android/i.test(navigator.userAgent))checkBadge('mobile');
+  showPanel('dashboard',document.querySelector('.appnav-tab'));
+}
+function logout(){
+  user=null;stopMusic();
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('loginPage').classList.add('active');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('loginUser').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('loginPass').focus();});
+
+// ── Panels ──
+function showPanel(name,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.appnav-tab').forEach(n=>n.classList.remove('active'));
+  document.getElementById('p-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  if(name==='dashboard')renderDash();
+  if(name==='history')renderHistory();
+  if(name==='lb')renderLB();
+  if(name==='profile')renderProfile();
+  if(name==='test'){resetTest();setTimeout(()=>document.getElementById('typeInp').focus(),100);}
+}
+
+// ─────────────────────────────
+//   DASHBOARD
+// ─────────────────────────────
+function renderDash(){
+  const h=getH(),best=getBest();
+  const avg=h.length?Math.round(h.reduce((a,x)=>a+x.wpm,0)/h.length):0;
+  const avgAcc=h.length?Math.round(h.reduce((a,x)=>a+x.acc,0)/h.length):0;
+  const totalErr=h.reduce((a,x)=>a+x.errors,0);
+  const bestStreak=Math.max(0,...h.map(x=>x.maxStreak||0));
+
+  const cards=[
+    {cls:'sc1',ico:'⚡',val:best||'—',lbl:'Best WPM'},
+    {cls:'sc2',ico:'📊',val:avg||'—',lbl:'Avg WPM'},
+    {cls:'sc3',ico:'🎯',val:avgAcc?(avgAcc+'%'):'—',lbl:'Accuracy'},
+    {cls:'sc4',ico:'📝',val:h.length,lbl:'Tests'},
+    {cls:'sc5',ico:'🔥',val:bestStreak||'—',lbl:'Best Streak'},
+  ];
+  document.getElementById('dashCards').innerHTML=cards.map(c=>`
+    <div class="stat-card glass ${c.cls}">
+      <div class="stat-card-icon">${c.ico}</div>
+      <div class="stat-card-val">${c.val}</div>
+      <div class="stat-card-lbl">${c.lbl}</div>
+    </div>`).join('');
+
+  // Chart
+  const last10=h.slice(-10);
+  const chartEl=document.getElementById('chartCard');
+  if(!last10.length){
+    chartEl.innerHTML='<div class="chart-empty">📊 No data yet — complete your first test!</div>';
+  } else {
+    const maxV=Math.max(...last10.map(x=>x.wpm),1);
+    chartEl.innerHTML=`<div class="chart-title">📈 WPM Progress — last ${last10.length} tests</div>
+    <div class="chart-bars">${last10.map((x,i)=>`
+      <div class="chart-bar-wrap">
+        <div class="chart-bar" data-v="${x.wpm}" style="height:${Math.round((x.wpm/maxV)*90)}px"></div>
+        <div class="chart-lbl">${i+1}</div>
+      </div>`).join('')}</div>`;
+  }
+
+  // Recent
+  const tbody=document.getElementById('recentBody');
+  const recent=[...h].reverse().slice(0,5);
+  if(!recent.length){
+    tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:32px">No tests yet! Head to ⌨️ Type Test</td></tr>';
+  } else {
+    tbody.innerHTML=recent.map((r,i)=>`<tr>
+      <td style="color:var(--text3)">${h.length-i}</td>
+      <td><span class="wpm-v">${r.wpm}</span></td>
+      <td><span class="acc-v">${r.acc}%</span></td>
+      <td style="color:var(--text3)">${r.duration}s</td>
+      <td style="color:var(--p1)">${r.errors}</td>
+      <td><span class="pill ${r.mode==='hardcore'?'pill-red':r.mode==='hard'?'pill-gold':r.mode==='medium'?'pill-blue':'pill-grey'}">${r.mode}</span></td>
+      <td class="wpm-v">${r.grade}</td>
+      <td style="color:var(--text3);font-size:11px">${r.date}</td>
+    </tr>`).join('');
+  }
+}
+
+// ─────────────────────────────
+//   HISTORY
+// ─────────────────────────────
+function renderHistory(){
+  const h=getH();
+  const tbody=document.getElementById('histBody');
+  if(!h.length){
+    tbody.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:40px">No history yet!</td></tr>';
+    return;
+  }
+  tbody.innerHTML=[...h].reverse().map((r,i)=>`<tr>
+    <td style="color:var(--text3)">${h.length-i}</td>
+    <td><span class="wpm-v">${r.wpm}</span></td>
+    <td><span class="acc-v">${r.acc}%</span></td>
+    <td style="color:var(--text3)">${r.duration}s</td>
+    <td style="color:var(--text3)">${r.timeUsed}s</td>
+    <td style="color:var(--p1)">${r.errors}</td>
+    <td><span class="pill ${r.mode==='hardcore'?'pill-red':r.mode==='hard'?'pill-gold':r.mode==='medium'?'pill-blue':'pill-grey'}">${r.mode}</span></td>
+    <td style="color:var(--p2)">🔥${r.maxStreak||0}</td>
+    <td class="wpm-v">${r.grade}</td>
+    <td style="color:var(--text3);font-size:11px">${r.date}</td>
+  </tr>`).join('');
+}
+
+// ─────────────────────────────
+//   LEADERBOARD
+// ─────────────────────────────
+function renderLB(){
+  const best=getBest(),h=getH();
+  const avg=h.length?Math.round(h.reduce((a,x)=>a+x.wpm,0)/h.length):0;
+  const avgAcc=h.length?Math.round(h.reduce((a,x)=>a+x.acc,0)/h.length):0;
+  let lb=[...LB_DATA];
+  const idx=lb.findIndex(x=>x.name===user);
+  if(idx>=0){
+    lb[idx].best=Math.max(lb[idx].best,best);
+    if(avg)lb[idx].avg=Math.max(lb[idx].avg,avg);
+    if(avgAcc)lb[idx].acc=avgAcc;
+    lb[idx].tests+=h.length;
+  }
+  lb.sort((a,b)=>b.best-a.best);
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('lbRows').innerHTML=lb.map((p,i)=>{
+    const isYou=p.name===user;
+    return `<div class="lb-row ${isYou?'you':''}">
+      <span class="lb-rank" style="color:${i===0?'#feca57':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--text3)'}">${medals[i]||'#'+(i+1)}</span>
+      <div class="lb-player">
+        <div class="lb-av" style="background:${p.color};color:#fff;font-size:11px;font-weight:900">${p.name.slice(0,2).toUpperCase()}</div>
+        <span style="font-weight:800">${p.name}${isYou?' 👈':''}</span>
+      </div>
+      <span class="lb-wpm">${p.best}</span>
+      <span style="color:var(--text3);font-family:'Fira Code',monospace">${p.avg}</span>
+      <span class="lb-acc">${p.acc}%</span>
+      <span style="color:var(--text3)">${p.tests}</span>
+    </div>`;
+  }).join('');
+  if(lb.findIndex(x=>x.name===user)===0)checkBadge('rank1');
+}
+
+// ─────────────────────────────
+//   PROFILE
+// ─────────────────────────────
+function renderProfile(){
+  const h=getH(),best=getBest(),acc=ACCS[user];
+  const initials=user.slice(0,2).toUpperCase();
+  document.getElementById('profAv').textContent=initials;
+  document.getElementById('profAv').style.background=acc.color;
+  document.getElementById('profAv').style.color='#fff';
+  document.getElementById('profName').textContent=user;
+  document.getElementById('profSub').textContent=acc.email+' · '+h.length+' tests completed';
+  let lb=[...LB_DATA];lb.sort((a,b)=>b.best-a.best);
+  const rank=lb.findIndex(x=>x.name===user)+1;
+  document.getElementById('profTags').innerHTML=`
+    <span class="ptag ptag1">${acc.tier}</span>
+    <span class="ptag ptag2">Best: ${best||'—'} WPM</span>
+    <span class="ptag ptag3">Rank #${rank>0?rank:'—'}</span>`;
+
+  const unlocks=getUnlocks();
+  document.getElementById('badgeGrid').innerHTML=BADGES.map(b=>`
+    <div class="badge-card glass ${unlocks[b.key]?'':'locked'}">
+      <div class="badge-ico">${b.ico}</div>
+      <div><div class="badge-name">${b.name} ${unlocks[b.key]?'✅':''}</div><div class="badge-desc">${b.desc}</div></div>
+    </div>`).join('');
+}
+
+// ─────────────────────────────
+//   TEST CONFIG CHIPS
+// ─────────────────────────────
+function buildTimeChips(){
+  const times=[15,30,60,90,120];
+  document.getElementById('timeChips').innerHTML=times.map(t=>`<button class="chip ${t===dur?'on':''}" onclick="setDur(${t},this)">${t}s</button>`).join('');
+}
+function buildModeChips(){
+  const modes=[
+    {key:'time',lbl:'⏳ Time'},
+    {key:'sentence',lbl:'📝 Sentence'},
+    {key:'hardcore',lbl:'😈 Hardcore'},
+    {key:'easy',lbl:'😊 Easy'},
+    {key:'medium',lbl:'🎯 Medium'},
+    {key:'hard',lbl:'💀 Hard'},
+  ];
+  document.getElementById('modeChips').innerHTML=modes.map(m=>`<button class="chip ${m.key===testMode?'on':''}" onclick="setMode('${m.key}',this)">${m.lbl}</button>`).join('');
+}
+function setDur(d,el){
+  dur=d;document.querySelectorAll('#timeChips .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');if(!started){timeLeft=d;document.getElementById('liveTime').textContent=d;}
+}
+function setMode(m,el){
+  testMode=m;hardcore=(m==='hardcore');
+  document.querySelectorAll('#modeChips .chip').forEach(c=>{c.classList.remove('on','on-red','on-gold');});
+  if(m==='hardcore')el.classList.add('on-red');
+  else if(m==='hard')el.classList.add('on-gold');
+  else el.classList.add('on');
+}
+function randomChallenge(){
+  checkBadge('random');
+  const modes=['hardcore','hard','medium'];
+  const times=[15,30,60];
+  const m=modes[Math.floor(Math.random()*modes.length)];
+  const t=times[Math.floor(Math.random()*times.length)];
+  testMode=m;dur=t;hardcore=(m==='hardcore');
+  buildTimeChips();buildModeChips();
+  resetTest();
+  showFloatingCombo(`🎲 ${m.toUpperCase()} ${t}s!`,'random');
+}
+
+// ─────────────────────────────
+//   TEST ENGINE
+// ─────────────────────────────
+function getSents(){
+  if(testMode==='easy')return SENTS.easy;
+  if(testMode==='hard'||testMode==='sentence')return SENTS.hard;
+  if(testMode==='hardcore')return SENTS.hardcore;
+  return SENTS.medium;
+}
+function shuf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function resetTest(){
+  clearInterval(timerInt);
+  started=false;finished=false;
+  timeLeft=dur;correct=0;wrong=0;total=0;sIdx=0;
+  streak=0;maxStreak=0;combo=0;maxCombo=0;penalty=0;
+  keyHits={};pool=shuf(getSents());
+  document.getElementById('liveWpm').textContent='—';
+  document.getElementById('liveAcc').textContent='—';
+  document.getElementById('liveTime').textContent=dur;
+  document.getElementById('liveErr').textContent='0';
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('streakTxt').textContent='Start typing!';
+  document.getElementById('streakFlames').textContent='❄️';
+  document.getElementById('comboTxt').textContent='';
+  document.getElementById('feedbackLine').textContent='🎯 Ready to type?';
+  const inp=document.getElementById('typeInp');
+  inp.disabled=false;inp.value='';
+  inp.className='type-inp'+(hardcore?' hardcore':'');
+  renderSent();updateKB();
+}
+
+function renderSent(){
+  const sent=pool[sIdx%pool.length];
+  const box=document.getElementById('sentBox');
+  box.innerHTML='';chars=[];
+  const words=sent.split(' ');
+  let ci=0;
+  words.forEach((word,wi)=>{
+    const wspan=document.createElement('span');
+    wspan.className='word';
+    wspan.id='word-'+wi;
+    for(let i=0;i<word.length;i++,ci++){
+      const s=document.createElement('span');
+      s.textContent=word[i];
+      s.className=ci===0?'ch nd cur':'ch nd';
+      wspan.appendChild(s);chars.push(s);
+    }
+    box.appendChild(wspan);
+    if(wi<words.length-1){
+      const sp=document.createElement('span');
+      sp.className=ci===0?'ch nd cur':'ch nd';
+      sp.textContent=' ';
+      box.appendChild(sp);chars.push(sp);
+      ci++;
+    }
+  });
+}
+
+function highlightCurrentWord(){
+  const sent=pool[sIdx%pool.length];
+  const inp=document.getElementById('typeInp').value;
+  const words=sent.split(' ');
+  let ci=0;
+  words.forEach((w,wi)=>{
+    const len=w.length+(wi<words.length-1?1:0);
+    const wspan=document.getElementById('word-'+wi);
+    if(wspan){
+      if(inp.length>=ci&&inp.length<ci+len)wspan.classList.add('current-word');
+      else wspan.classList.remove('current-word');
+    }
+    ci+=len;
+  });
+}
+
+document.getElementById('typeInp').addEventListener('input',e=>{
+  if(finished)return;
+  if(!started)startTest();
+  const typed=e.target.value;
+  const sent=pool[sIdx%pool.length];
+
+  // Hardcore: no backspace (handled via keydown)
+
+  const last=typed[typed.length-1];
+  if(last)keyHits[last.toLowerCase()]=(keyHits[last.toLowerCase()]||0)+1;
+
+  let justCorrect=true;
+  for(let i=0;i<chars.length;i++){
+    if(i<typed.length){
+      if(typed[i]===sent[i]){chars[i].className='ch ok';}
+      else{chars[i].className='ch er';if(i===typed.length-1)justCorrect=false;}
+    } else if(i===typed.length){chars[i].className='ch nd cur';}
+    else{chars[i].className='ch nd';}
+  }
+
+  // Streak & combo
+  if(typed.length>0){
+    const lastIdx=typed.length-1;
+    if(lastIdx<sent.length&&typed[lastIdx]===sent[lastIdx]){
+      streak++;combo++;
+      if(streak>maxStreak)maxStreak=streak;
+      if(combo>maxCombo)maxCombo=combo;
+      if(combo>0&&combo%5===0)showFloatingCombo(`${comboEmoji(combo)} ${combo}x COMBO!`,'combo');
+    } else if(typed[typed.length-1]!==undefined){
+      // mistake penalty
+      penalty+=3;wrong++;streak=0;combo=0;
+      flashPenalty();
+    }
+    updateStreakUI();
+  }
+
+  highlightCurrentWord();
+
+  if(typed.length>=sent.length){
+    let c=0,w=0;
+    for(let i=0;i<sent.length;i++){if(typed[i]===sent[i])c++;else w++;}
+    correct+=c;total+=sent.length;
+    if(testMode==='sentence'&&sIdx===0){finishTest();return;}
+    sIdx++;if(sIdx>=pool.length){pool=shuf(getSents());sIdx=0;}
+    renderSent();e.target.value='';
+  }
+  updateLiveStats();updateKB();
+});
+
+document.getElementById('typeInp').addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();resetTest();return;}
+  if(hardcore&&e.key==='Backspace'){e.preventDefault();flashPenalty();}
+});
+
+function startTest(){
+  started=true;
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('liveTime').textContent=timeLeft;
+    document.getElementById('progFill').style.width=((dur-timeLeft)/dur*100)+'%';
+    updateLiveStats();
+    if(timeLeft<=0)endTest();
+  },1000);
+}
+
+function updateLiveStats(){
+  const el=dur-timeLeft;if(el<=0)return;
+  const inp=document.getElementById('typeInp').value;
+  const sent=pool[sIdx%pool.length];
+  let p=0;for(let i=0;i<Math.min(inp.length,sent.length);i++)if(inp[i]===sent[i])p++;
+  const rawWpm=Math.round(((correct+p)/5)/(el/60));
+  const penaltyWpm=Math.max(0,rawWpm-Math.floor(penalty/el));
+  const att=total+inp.length;
+  const acc=att>0?Math.round(((correct+p)/att)*100):100;
+  const errs=wrong+(inp.length>0?inp.split('').filter((c,i)=>sent[i]&&c!==sent[i]).length:0);
+  document.getElementById('liveWpm').textContent=penaltyWpm||0;
+  document.getElementById('liveAcc').textContent=(acc||100)+'%';
+  document.getElementById('liveErr').textContent=errs||0;
+
+  // dynamic feedback
+  const wpm=penaltyWpm||0;
+  let fb='🎯 Keep it up!';
+  if(wpm===0)fb='⌨️ Start typing...';
+  else if(wpm<20)fb='Are you typing or sleeping? 😴';
+  else if(wpm<40)fb='Not bad, but still buffering 🐢';
+  else if(wpm<55)fb='Getting there! Keep going 👍';
+  else if(wpm<70)fb='You got skills! 😎';
+  else if(wpm<90)fb='Typing god unlocked ⚡';
+  else fb='ABSOLUTE MONSTER 🤖🔥';
+  document.getElementById('feedbackLine').textContent=fb;
+}
+
+function updateStreakUI(){
+  const streakEl=document.getElementById('streakTxt');
+  const flameEl=document.getElementById('streakFlames');
+  const comboEl=document.getElementById('comboTxt');
+  if(streak>=20){flameEl.textContent='🔥🔥🔥';streakEl.textContent=`${streak} streak!`;}
+  else if(streak>=10){flameEl.textContent='🔥🔥';streakEl.textContent=`${streak} streak!`;}
+  else if(streak>=5){flameEl.textContent='🔥';streakEl.textContent=`${streak} streak!`;}
+  else if(streak>0){flameEl.textContent='✨';streakEl.textContent=`${streak} correct`;}
+  else{flameEl.textContent='❄️';streakEl.textContent='Keep going...';}
+  if(combo>0){
+    comboEl.textContent=`×${combo}`;
+    comboEl.classList.add('pop');
+    setTimeout(()=>comboEl.classList.remove('pop'),300);
+  } else{comboEl.textContent='';}
+  if(streak>=10)checkBadge('streak10');
+  if(combo>=20)checkBadge('combo20');
+}
+
+function flashPenalty(){
+  const f=document.getElementById('penaltyFlash');
+  f.classList.add('show');
+  setTimeout(()=>f.classList.remove('show'),120);
+}
+
+function comboEmoji(c){if(c>=30)return'🤖';if(c>=20)return'💎';if(c>=15)return'🔥';if(c>=10)return'⚡';return'✨';}
+
+function showFloatingCombo(msg,type){
+  const wrap=document.getElementById('comboPop');
+  const div=document.createElement('div');
+  div.className='combo-toast';
+  div.textContent=msg;
+  wrap.appendChild(div);
+  setTimeout(()=>{div.classList.add('exit');setTimeout(()=>div.remove(),300);},2200);
+}
+
+function skipSent(){
+  if(!started||finished)return;
+  streak=0;combo=0;sIdx++;
+  if(sIdx>=pool.length){pool=shuf(getSents());sIdx=0;}
+  renderSent();document.getElementById('typeInp').value='';
+}
+
+function endTest(){
+  if(finished)return;finished=true;
+  clearInterval(timerInt);
+  document.getElementById('typeInp').disabled=true;
+
+  const el=dur-timeLeft||1;
+  const rawWpm=Math.round((correct/5)/(el/60));
+  const wpm=Math.max(0,rawWpm-Math.floor(penalty/el));
+  const acc=total>0?Math.round((correct/total)*100):0;
+  const errs=wrong;
+
+  if(testMode==='hardcore')checkBadge('hc');
+  if(wpm>=50)checkBadge('wpm50');
+  if(wpm>=80)checkBadge('wpm80');
+  if(wpm>=100)checkBadge('wpm100');
+  if(acc===100)checkBadge('perfect');
+
+  const h=getH();
+  const now=new Date();
+  const ds=now.toLocaleString('en-IN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const gr=GRADES.find(x=>wpm>=x.min&&wpm<x.max)||GRADES[GRADES.length-1];
+  h.push({wpm,acc,errors:errs,duration:dur,timeUsed:el,mode:testMode,grade:gr.grade,maxStreak,maxCombo,penalty,date:ds});
+  saveH(h);
+  const prev=getBest(),isNew=wpm>prev;
+  if(isNew)setBest(wpm);
+  showResult(wpm,acc,errs,isNew,gr);
+}
+
+function showResult(wpm,acc,errs,isNew,gr){
+  document.getElementById('resEmoji').textContent=gr.emoji;
+  document.getElementById('resGrade').textContent='GRADE '+gr.grade;
+  document.getElementById('resTitle').textContent=gr.title;
+  document.getElementById('resFeedback').textContent=gr.funny;
+  document.getElementById('resWpm').textContent=wpm;
+  document.getElementById('resAcc').textContent=acc+'%';
+  document.getElementById('resStreak').textContent='🔥'+maxStreak;
+  document.getElementById('resErr').textContent=errs;
+  document.getElementById('resCombo').textContent='×'+maxCombo;
+  document.getElementById('resPenalty').textContent='-'+penalty;
+  const rec=document.getElementById('resRecord');
+  rec.style.display=isNew?'block':'none';
+  document.getElementById('resultModal').classList.add('open');
+}
+function closeModal(){document.getElementById('resultModal').classList.remove('open');}
+
+// ─────────────────────────────
+//   KEYBOARD
+// ─────────────────────────────
+const KB_ROWS=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m']];
+function buildKB(){
+  const wrap=document.getElementById('kbLayout');
+  wrap.innerHTML=KB_ROWS.map(row=>`<div class="kb-row">${row.map(k=>`<div class="key" id="key-${k}">${k}</div>`).join('')}</div>`).join('')+
+    `<div class="kb-row"><div class="key xwide">shift</div><div class="key space" id="key-space">space</div><div class="key xwide">shift</div></div>`;
+}
+function updateKB(){
+  const mx=Math.max(...Object.values(keyHits),1);
+  KB_ROWS.flat().forEach(k=>{
+    const el=document.getElementById('key-'+k);if(!el)return;
+    const r=(keyHits[k]||0)/mx;
+    el.className='key';
+    if(r>.66)el.classList.add('h3');
+    else if(r>.33)el.classList.add('h2');
+    else if(r>0)el.classList.add('h1');
+  });
+}
+
+// ─────────────────────────────
+//   ACHIEVEMENTS
+// ─────────────────────────────
+function checkBadge(key){
+  const u=getUnlocks();
+  if(u[key])return;
+  u[key]=true;saveUnlocks(u);
+  const b=BADGES.find(x=>x.key===key);
+  if(!b)return;
+  const wrap=document.getElementById('achieveToastWrap');
+  const div=document.createElement('div');
+  div.className='achieve-toast';
+  div.innerHTML=`${b.ico} Achievement Unlocked: <strong>${b.name}</strong>`;
+  wrap.appendChild(div);
+  setTimeout(()=>div.remove(),4000);
+}
+
+// ─────────────────────────────
+//   MUSIC
+// ─────────────────────────────
+function toggleMusic(){
+  const audio=document.getElementById('bgMusic');
+  const btn=document.getElementById('musicBtn');
+  if(musicOn){audio.pause();musicOn=false;btn.classList.remove('on');btn.innerHTML='🎵 Music';}
+  else{
+    audio.volume=0.18;
+    audio.play().then(()=>{musicOn=true;btn.classList.add('on');btn.innerHTML=`<div style="display:flex;align-items:center;gap:6px"><div class="audio-viz">${[1,2,3,4,5].map(i=>`<div class="viz-bar"></div>`).join('')}</div>Music</div>`;}).catch(()=>{btn.title='Audio blocked by browser';});
+  }
+}
+function stopMusic(){const a=document.getElementById('bgMusic');a.pause();musicOn=false;}
+
+// keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('resultModal').classList.contains('open')){
+    if(e.key==='Enter'){closeModal();resetTest();}
+  }
+});
+</script>
+</body>
+</html>
